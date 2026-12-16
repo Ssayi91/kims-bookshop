@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoice // KIMS BOOKSHOP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- jsPDF for Client-Side PDF Generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  
+  <style>
+    /* Core Variables & Strict Reset */
+    :root {
+        --color-deep: #0a0f0c;
+        --color-slate: #111a14;
+        --color-ink: #EBE3D8;
+        --color-muted: #7c8a80;
+        --color-taupe: #92827B;
+        --color-accent: #22c55e;
+        --font-sans: 'Montserrat', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0 !important; /* STRICT ENFORCEMENT: NO ROUNDED CORNERS */
+    }
+
+    body {
+      background: var(--color-deep);
+      color: var(--color-ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .invoice-editorial {
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      background: var(--color-deep);
+      color: var(--color-ink);
+      overflow-x: hidden;
+    }
+
+    /* Scroll Reveal Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hero Section */
+    .editorial-hero {
+      padding: 8rem 2rem 6rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      border-bottom: 1px solid rgba(235, 227, 216, 0.1);
+    }
+
+    .hero-meta {
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 3rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .meta-line {
+      width: 40px;
+      height: 1px;
+      background: var(--color-accent);
+    }
+
+    .hero-title {
+      font-size: clamp(3.5rem, 10vw, 8rem);
+      font-weight: 900;
+      line-height: 0.9;
+      letter-spacing: -2px;
+      margin-bottom: 2rem;
+      text-transform: uppercase;
+    }
+
+    .title-block { display: block; }
+    .title-accent { color: var(--color-accent); }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--color-muted);
+      max-width: 500px;
+      line-height: 1.6;
+    }
+
+    /* Editorial Blocks (Color Blocking) */
+    .editorial-block {
+      padding: 6rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .block-slate {
+      background: var(--color-slate);
+      max-width: 100%;
+      padding-left: calc((100% - 1200px) / 2 + 2rem);
+      padding-right: calc((100% - 1200px) / 2 + 2rem);
+    }
+
+    .block-accent {
+      background: var(--color-accent);
+      color: var(--color-deep);
+      max-width: 100%;
+      padding-left: calc((100% - 1200px) / 2 + 2rem);
+      padding-right: calc((100% - 1200px) / 2 + 2rem);
+    }
+
+    .block-label {
+      font-size: 0.75rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--color-taupe);
+      margin-bottom: 4rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid currentColor;
+      display: inline-block;
+    }
+
+    .block-accent .block-label {
+      color: var(--color-deep);
+      border-bottom-color: var(--color-deep);
+    }
+
+    /* Manifesto Items (The Features) */
+    .manifesto-item {
+      display: grid;
+      grid-template-columns: 1fr 3fr;
+      gap: 3rem;
+      padding: 3rem 0;
+      border-top: 1px solid rgba(235, 227, 216, 0.15);
+      transition: transform 0.4s ease;
+    }
+
+    .manifesto-item:last-child {
+      border-bottom: 1px solid rgba(235, 227, 216, 0.15);
+    }
+
+    .manifesto-item:hover {
+      transform: translateX(10px);
+    }
+
+    .manifesto-item-dark {
+      border-top-color: rgba(58, 58, 58, 0.3);
+    }
+    .manifesto-item-dark:last-child {
+      border-bottom-color: rgba(58, 58, 58, 0.3);
+    }
+
+    /* Massive Outlined Typography for Numbers */
+    .item-index {
+      font-size: clamp(4rem, 8vw, 7rem);
+      font-weight: 900;
+      line-height: 0.8;
+      color: transparent;
+      -webkit-text-stroke: 2px var(--color-accent);
+      transition: all 0.4s ease;
+    }
+
+    .manifesto-item:hover .item-index {
+      color: var(--color-accent);
+      -webkit-text-stroke: 0;
+    }
+
+    .manifesto-item-dark .item-index {
+      -webkit-text-stroke-color: var(--color-deep);
+    }
+
+    .manifesto-item-dark:hover .item-index {
+      color: var(--color-deep);
+    }
+
+    .item-body h3 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .item-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem 3rem;
+    }
+
+    .item-cols ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .item-cols ul li {
+      position: relative;
+      padding-left: 1.5rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--color-muted);
+    }
+
+    .block-accent .item-cols ul li {
+      color: rgba(58, 58, 58, 0.8);
+    }
+
+    .item-cols ul li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 8px;
+      height: 2px;
+      background: var(--color-accent);
+    }
+
+    .block-accent .item-cols ul li::before {
+      background: var(--color-deep);
+    }
+
+    .item-cols ul li em {
+      color: var(--color-ink);
+      font-style: normal;
+      font-weight: 600;
+    }
+
+    .block-accent .item-cols ul li em {
+      color: var(--color-deep);
+    }
+
+    /* Financials Table */
+    .financials-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      margin-top: 2rem;
+    }
+
+    .fin-block {
+      border-left: 4px solid var(--color-accent);
+      padding-left: 1.5rem;
+    }
+
+    .fin-block span {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--color-muted);
+    }
+
+    .fin-block h4 {
+      font-size: 2.5rem;
+      font-weight: 900;
+      margin-top: 0.5rem;
+      color: var(--color-ink);
+    }
+
+    .block-accent .fin-block {
+      border-left-color: var(--color-deep);
+    }
+
+    .block-accent .fin-block span {
+      color: rgba(58, 58, 58, 0.7);
+    }
+
+    .block-accent .fin-block h4 {
+      color: var(--color-deep);
+    }
+
+    /* Approval Contract (The Heavy Hitter) */
+    .approval-contract {
+      margin-top: 5rem;
+      padding-top: 4rem;
+      border-top: 2px solid var(--color-deep);
+    }
+
+    .contract-title {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -1px;
+      margin-bottom: 1rem;
+    }
+
+    .contract-sub {
+      font-size: 1rem;
+      line-height: 1.6;
+      max-width: 600px;
+      margin-bottom: 3rem;
+      color: rgba(58, 58, 58, 0.8);
+    }
+
+    .approval-form-clean {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+      max-width: 800px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-field label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--color-deep);
+    }
+
+    .form-field input {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid var(--color-deep);
+      padding: 0.75rem 0;
+      color: var(--color-deep);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      font-weight: 500;
+      transition: border-color 0.3s ease;
+    }
+
+    .form-field input:focus {
+      outline: none;
+      border-bottom-width: 4px;
+    }
+
+    .form-field input::placeholder {
+      color: rgba(58, 58, 58, 0.4);
+    }
+
+    .submit-btn-clean {
+      background: var(--color-deep);
+      color: var(--color-accent);
+      border: none;
+      padding: 1.25rem 2.5rem;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      align-self: flex-start;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .submit-btn-clean:hover {
+      background: var(--color-ink);
+      color: var(--color-deep);
+      transform: translateY(-2px);
+    }
+
+    .loader-clean {
+      width: 14px;
+      height: 14px;
+      border: 2px solid currentColor;
+      border-bottom-color: transparent;
+      display: inline-block;
+      animation: rotation 1s linear infinite;
+    }
+
+    @keyframes rotation {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .form-message {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      min-height: 1.2rem;
+    }
+
+    .form-message.success { color: #2C2C2C; }
+    .form-message.error { color: #8B0000; }
+
+    @media (max-width: 768px) {
+      .manifesto-item {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      .item-cols, .financials-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      .editorial-hero { padding: 4rem 1.5rem 3rem; }
+      .editorial-block { padding: 4rem 1.5rem; }
+      .block-slate, .block-accent {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<section class="invoice-editorial">
+  <!-- HERO SECTION -->
+  <div class="editorial-hero">
+    <div class="hero-meta reveal">INVOICE REF // KIMS-001 <span class="meta-line"></span> SONNY SAYI SOLUTIONS</div>
+    <h1 class="hero-title reveal">
+      <span class="title-block">KIMS</span>
+      <span class="title-block title-accent">BOOKSHOP.</span>
+    </h1>
+    <p class="hero-sub reveal">Digital Storefront & WhatsApp Commerce Setup. Engineered for direct customer conversion.</p>
+  </div>
+
+  <!-- BLOCK 1: DARK SLATE (SCOPE) -->
+  <div class="editorial-block block-slate">
+    <div class="block-label reveal">SECTION 01 // PROJECT DELIVERABLES</div>
+    
+    <article class="manifesto-item reveal">
+      <div class="item-index">01</div>
+      <div class="item-body">
+        <h3>Digital Infrastructure</h3>
+        <div class="item-cols">
+          <ul>
+            <li>Custom domain name registration and DNS configuration.</li>
+            <li>Professional business email setup and integration.</li>
+          </ul>
+          <ul>
+            <li>Secure hosting environment configuration.</li>
+            <li>SSL certificate installation for secure browsing.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <article class="manifesto-item reveal">
+      <div class="item-index">02</div>
+      <div class="item-body">
+        <h3>Storefront Architecture</h3>
+        <div class="item-cols">
+          <ul>
+            <li>Premium e-commerce layout and UI design.</li>
+            <li>Product categorization and advanced filtering.</li>
+          </ul>
+          <ul>
+            <li>Interactive "Add to Cart" functionality.</li>
+            <li>Mobile-responsive design for all devices.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <article class="manifesto-item reveal">
+      <div class="item-index">03</div>
+      <div class="item-body">
+        <h3>WhatsApp Commerce Flow</h3>
+        <div class="item-cols">
+          <ul>
+            <li>Seamless cart-to-WhatsApp checkout integration.</li>
+            <li>Automated order summary generation.</li>
+          </ul>
+          <ul>
+            <li>Direct customer communication channel.</li>
+            <li><em>No payment gateway fees. Zero transaction friction.</em></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <article class="manifesto-item reveal">
+      <div class="item-index">04</div>
+      <div class="item-body">
+        <h3>Content Population</h3>
+        <div class="item-cols">
+          <ul>
+            <li>Manual entry of initial book inventory.</li>
+            <li>High-quality product image optimization.</li>
+          </ul>
+          <ul>
+            <li>Accurate pricing and categorization setup.</li>
+            <li>Author and description formatting.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- BLOCK 2: BURNT ORANGE (COMMERCIALS & APPROVAL) -->
+  <div class="editorial-block block-accent">
+    <div class="block-label reveal">SECTION 02 // COMMERCIALS & EXECUTION</div>
+
+    <article class="manifesto-item manifesto-item-dark reveal">
+      <div class="item-index">05</div>
+      <div class="item-body">
+        <h3>Investment & Payment Schedule</h3>
+        <div class="financials-grid">
+          <div class="fin-block">
+            <span>Total Project Investment</span>
+            <h4>KES 13,000</h4>
+          </div>
+          <div class="fin-block">
+            <span>Initial Deposit (To Commence)</span>
+            <h4>KES 6,000</h4>
+          </div>
+          <div class="fin-block">
+            <span>Final Balance</span>
+            <h4>KES 7,000</h4>
+          </div>
+          <div class="fin-block">
+            <span>Balance Due Date</span>
+            <h4>30 Days Post-Launch</h4>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="manifesto-item manifesto-item-dark reveal">
+      <div class="item-index">06</div>
+      <div class="item-body">
+        <h3>Payment Instructions</h3>
+        <div class="item-cols">
+          <ul>
+            <li>Payments to be made via M-Pesa Send Money.</li>
+            <li>Account Name: <strong>Sonny Sayi</strong></li>
+          </ul>
+          <ul>
+            <li>M-pesa <strong>0723 293 901</strong></li>
+            <li>Airtel-Money <strong>0736 194 051</strong></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="approval-contract reveal">
+      <h2 class="contract-title">INVOICE APPROVAL</h2>
+      <p class="contract-sub">By signing below, KIMS Bookshop confirms agreement to the project scope, deliverables, and the KES 13,000 payment schedule outlined above. The initial KES 6,000 deposit is required to secure the domain and commence development.</p>
+      
+      <form id="approvalForm" class="approval-form-clean">
+        <div class="form-field">
+          <label for="businessName">Business Name</label>
+          <input type="text" id="businessName" name="businessName" value="KIMS BOOKSHOP" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="approvedBy">Approved By (Full Name)</label>
+            <input type="text" id="approvedBy" name="approvedBy" required>
+          </div>
+          <div class="form-field">
+            <label for="position">Position</label>
+            <input type="text" id="position" name="position" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="signature">Digital Signature</label>
+            <input type="text" id="signature" name="signature" required placeholder="Type full name">
+          </div>
+          <div class="form-field">
+            <label for="approvalDate">Date</label>
+            <input type="date" id="approvalDate" name="approvalDate" required>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn-clean" id="submitBtn">
+          <span id="btnText">Execute Approval</span>
+          <span id="btnLoader" class="loader-clean" style="display: none;"></span>
+        </button>
+        
+        <p id="formMessage" class="form-message"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  // 1. Scroll Reveal Animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('active');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // 2. Form Submission: Generate PDF & Open WhatsApp
+  document.getElementById('approvalForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const btnLoader = document.getElementById('btnLoader');
+    const formMessage = document.getElementById('formMessage');
+
+    // UI Loading State
+    submitBtn.disabled = true;
+    btnText.textContent = "Generating...";
+    btnLoader.style.display = "inline-block";
+    formMessage.textContent = "";
+
+    // Extract Data
+    const businessName = document.getElementById('businessName').value;
+    const approvedBy = document.getElementById('approvedBy').value;
+    const position = document.getElementById('position').value;
+    const signature = document.getElementById('signature').value;
+    const approvalDate = document.getElementById('approvalDate').value;
+
+    try {
+      // Initialize jsPDF
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      // PDF Styling & Layout
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(20);
+      doc.setTextColor(251, 128, 6); // Burnt Orange
+      doc.text("SONNY SAYI SOLUTIONS", 20, 25);
+      
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(100);
+      doc.text("Nairobi, Kenya | info@sonnysayisolutions.co.ke", 20, 32);
+
+      // Divider
+      doc.setDrawColor(251, 128, 6);
+      doc.setLineWidth(0.5);
+      doc.line(20, 37, 190, 37);
+
+      // Title
+      doc.setTextColor(0);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(16);
+      doc.text("INVOICE APPROVAL", 20, 50);
+      doc.setFontSize(12);
+      doc.text("KIMS BOOKSHOP // DIGITAL STOREFRONT", 20, 58);
+
+      // Financials Summary
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.text("FINANCIAL SUMMARY:", 20, 75);
+      
+      doc.setFont("helvetica", "normal");
+      doc.text("Total Investment: KES 13,000", 20, 85);
+      doc.text("Initial Deposit: KES 6,000 (Due on signing)", 20, 93);
+      doc.text("Final Balance: KES 7,000 (Due 30 days post-launch)", 20, 101);
+
+      // Payment Instructions
+      doc.setFont("helvetica", "bold");
+      doc.text("PAYMENT INSTRUCTIONS:", 20, 115);
+      doc.setFont("helvetica", "normal");
+      doc.text("Account Name: Sonny Sayi", 20, 123);
+      doc.text("M-Pesa Numbers: 0723 293 901 OR 0736 194 051", 20, 131);
+
+      // Details
+      doc.setFont("helvetica", "bold");
+      doc.text("AUTHORIZATION:", 20, 145);
+      
+      doc.setFont("helvetica", "normal");
+      let y = 155;
+      const addField = (label, value) => {
+        doc.setFont("helvetica", "bold");
+        doc.text(label, 20, y);
+        doc.setFont("helvetica", "normal");
+        doc.text(value, 70, y);
+        y += 10;
+      };
+
+      addField("Business:", businessName);
+      addField("Approved By:", approvedBy);
+      addField("Position:", position);
+      addField("Signature:", signature);
+      addField("Date:", approvalDate);
+
+      // Footer Note
+      doc.setFontSize(9);
+      doc.setTextColor(120);
+      doc.text("By signing above, KIMS Bookshop confirms agreement to the scope and payment schedule.", 20, y + 20);
+      doc.text("The initial deposit of KES 6,000 is required to secure the domain and commence development.", 20, y + 26);
+      
+      doc.text(`Generated on ${new Date().toLocaleString()}`, 20, 280);
+
+      // Save PDF
+      const fileName = `Invoice_Approval_${businessName.replace(/\s+/g, '_')}.pdf`;
+      doc.save(fileName);
+
+      // 3. Open WhatsApp
+      const whatsappNumber = "254736194051"; 
+      
+      const whatsappMessage = `Hi Sonny Sayi Solutions,%0A%0AI have approved the invoice for the KIMS Bookshop Digital Storefront.%0A%0ABusiness: ${businessName}%0AApproved By: ${approvedBy} (${position})%0ADate: ${approvalDate}%0A%0AI have downloaded the official PDF approval and will attach it now. I will proceed to send the KES 6,000 deposit to 0723 293 901 or 0736 194 051 (Sonny Sayi). Please advise on the next steps.`;
+      
+      const whatsappURL = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
+      window.open(whatsappURL, '_blank');
+
+      // Success UI
+      formMessage.textContent = "Approval executed. PDF downloaded & WhatsApp opened.";
+      formMessage.className = "form-message success";
+      document.getElementById('approvalForm').reset();
+      document.getElementById('businessName').value = "KIMS BOOKSHOP"; // Reset business name back to default
+
+    } catch (error) {
+      console.error("Error generating PDF: ", error);
+      formMessage.textContent = "Failed to generate approval document.";
+      formMessage.className = "form-message error";
+    } finally {
+      submitBtn.disabled = false;
+      btnText.textContent = "Execute Approval";
+      btnLoader.style.display = "none";
+    }
+  });
+
+  // Set default date to today
+  document.getElementById('approvalDate').valueAsDate = new Date();
+</script>
+
+</body>
+</html>
