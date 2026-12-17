@@ -680,8 +680,7 @@
   }, { threshold: 0.1 });
 
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
- // 2. NEW: Standalone Invoice PDF Download (VISUALLY STRIKING VERSION)
+// 2. NEW: Standalone Invoice PDF Download (VISUALLY STRIKING VERSION)
 document.getElementById('downloadInvoiceBtn').addEventListener('click', function() {
   const btnText = document.getElementById('downloadBtnText');
   const originalText = btnText.textContent;
@@ -724,9 +723,8 @@ document.getElementById('downloadInvoiceBtn').addEventListener('click', function
     // Contact info in header
     doc.setFontSize(9);
     doc.setTextColor(...colors.taupe);
-    doc.text("Nairobi, Kenya", 20, 62);
-    doc.text("info@sonnysayisolutions.co.ke", 20, 68);
-    doc.text("+254 736 194 051", 20, 74);
+    doc.text("Nairobi, Kenya | info@sonnysayisolutions.co.ke", 20, 62);
+    doc.text("+254 736 194 051 | +254 723 293 901", 20, 68);
 
     // INVOICE title - massive and dramatic
     doc.setFillColor(...colors.slate);
@@ -744,20 +742,35 @@ document.getElementById('downloadInvoiceBtn').addEventListener('click', function
     
     doc.setFontSize(9);
     doc.setTextColor(...colors.taupe);
-    doc.text(`REF: KIMS-001 | ISSUED: ${new Date().toLocaleDateString('en-GB')}`, 20, 145);
+    doc.text(`Invoice Ref: KIMS-001 | Issued: ${new Date().toLocaleDateString('en-GB')}`, 20, 145);
+
+    // BILLED TO section
+    doc.setDrawColor(...colors.taupe);
+    doc.setLineWidth(0.3);
+    doc.line(20, 155, 190, 155);
+    
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.setTextColor(...colors.slate);
+    doc.text("BILLED TO:", 20, 165);
+    
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(11);
+    doc.setTextColor(...colors.slate);
+    doc.text("KIMS BOOKSHOP", 20, 173);
 
     // === SCOPE SECTION WITH COLOR BLOCKS ===
     
     // Section header with accent
     doc.setFillColor(...colors.accent);
-    doc.rect(0, 155, 210, 12, 'F');
+    doc.rect(0, 185, 210, 12, 'F');
     
     doc.setFont("helvetica", "bold");
     doc.setFontSize(11);
     doc.setTextColor(...colors.deep);
-    doc.text("PROJECT DELIVERABLES", 20, 163);
+    doc.text("PROJECT DELIVERABLES", 20, 193);
 
-    let y = 180;
+    let y = 210;
     
     // Scope items with large numbers
     const scopeItems = [
@@ -765,19 +778,19 @@ document.getElementById('downloadInvoiceBtn').addEventListener('click', function
         num: "01",
         title: "Digital Infrastructure",
         items: [
-          "Custom domain registration & DNS",
-          "Professional email setup",
-          "Secure hosting & SSL certificate"
+          "Custom domain name registration and DNS configuration",
+          "Professional business email setup and integration",
+          "Secure hosting environment & SSL certificate"
         ]
       },
       {
         num: "02",
         title: "Storefront Architecture",
         items: [
-          "Premium e-commerce UI design",
-          "Product categorization & filtering",
-          "Interactive 'Add to Cart'",
-          "Mobile-responsive layout"
+          "Premium e-commerce layout and UI design",
+          "Product categorization and advanced filtering",
+          "Interactive 'Add to Cart' functionality",
+          "Mobile-responsive design for all devices"
         ]
       }
     ];
@@ -815,18 +828,18 @@ document.getElementById('downloadInvoiceBtn').addEventListener('click', function
         num: "03",
         title: "WhatsApp Commerce Flow",
         items: [
-          "Cart-to-WhatsApp checkout",
-          "Automated order summaries",
-          "Zero payment gateway fees"
+          "Seamless cart-to-WhatsApp checkout integration",
+          "Automated order summary generation",
+          "Direct customer communication channel"
         ]
       },
       {
         num: "04",
         title: "Content Population",
         items: [
-          "Manual book inventory entry",
-          "Product image optimization",
-          "Pricing & categorization setup"
+          "Manual entry of initial book inventory",
+          "High-quality product image optimization",
+          "Accurate pricing and categorization setup"
         ]
       }
     ];
@@ -876,10 +889,10 @@ document.getElementById('downloadInvoiceBtn').addEventListener('click', function
     doc.setTextColor(...colors.ink);
     
     const finDetails = [
-      { label: "Total Project Investment", value: "KES 13,000", bold: true },
-      { label: "Initial Deposit (To Commence)", value: "KES 6,000", bold: false },
-      { label: "Final Balance", value: "KES 7,000", bold: false },
-      { label: "Balance Due Date", value: "30 Days Post-Launch", bold: false }
+      { label: "Total Project Investment:", value: "KES 13,000", bold: true },
+      { label: "Initial Deposit (To Commence):", value: "KES 6,000", bold: false },
+      { label: "Final Balance:", value: "KES 7,000", bold: false },
+      { label: "Balance Due Date:", value: "30 Days Post-Launch", bold: false }
     ];
     
     let finY = y + 30;
@@ -918,7 +931,7 @@ document.getElementById('downloadInvoiceBtn').addEventListener('click', function
     doc.setFont("helvetica", "normal");
     doc.setFontSize(10);
     doc.setTextColor(...colors.ink);
-    doc.text("Payments via M-Pesa Send Money to:", 20, y);
+    doc.text("Payments to be made via M-Pesa or Airtel Money to:", 20, y);
     
     y += 12;
     doc.setFont("helvetica", "bold");
@@ -929,22 +942,22 @@ document.getElementById('downloadInvoiceBtn').addEventListener('click', function
     y += 10;
     doc.setFontSize(10);
     doc.setTextColor(...colors.ink);
-    doc.text("Number 1: 0723 293 901", 20, y);
+    doc.text("0723 293 901", 20, y);
     
     y += 8;
-    doc.text("Number 2: 0736 194 051", 20, y);
+    doc.text("0736 194 051", 20, y);
     
     y += 15;
     
     // Terms box
     doc.setFillColor(...colors.deep);
-    doc.rect(15, y, 180, 25, 'F');
+    doc.rect(15, y, 180, 30, 'F');
     
     doc.setFont("helvetica", "italic");
     doc.setFontSize(8);
     doc.setTextColor(...colors.taupe);
-    doc.text("Terms: Initial deposit of KES 6,000 required to secure domain and commence development.", 20, y + 10);
-    doc.text("Final balance of KES 7,000 due 30 days after website launch.", 20, y + 18);
+    doc.text("Terms: The initial deposit of KES 6,000 is required to commence production setup, email, and domain", 20, y + 10);
+    doc.text("registration. The final balance of KES 7,000 is due 30 days after website launch.", 20, y + 20);
 
     // Footer
     doc.setFont("helvetica", "normal");
@@ -964,36 +977,135 @@ document.getElementById('downloadInvoiceBtn').addEventListener('click', function
   }
 });
 
-  // 3. Form Submission Handling
-  const approvalForm = document.getElementById('approvalForm');
+// 3. Approval Form Submission
+document.getElementById('approvalForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  
   const submitBtn = document.getElementById('submitBtn');
   const btnText = document.getElementById('btnText');
   const btnLoader = document.getElementById('btnLoader');
   const formMessage = document.getElementById('formMessage');
 
-  approvalForm.addEventListener('submit', function(e) {
-    e.preventDefault();
+  submitBtn.disabled = true;
+  btnText.textContent = "Generating...";
+  btnLoader.style.display = "inline-block";
+  formMessage.textContent = "";
+
+  const businessName = document.getElementById('businessName').value;
+  const approvedBy = document.getElementById('approvedBy').value;
+  const position = document.getElementById('position').value;
+  const signature = document.getElementById('signature').value;
+  const approvalDate = document.getElementById('approvalDate').value;
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    // COLOR PALETTE DEFINITIONS
+    const colors = {
+      deep: [10, 15, 12],
+      slate: [17, 26, 20],
+      ink: [235, 227, 216],
+      muted: [124, 138, 128],
+      taupe: [146, 130, 123],
+      accent: [34, 197, 94]
+    };
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(20);
+    doc.setTextColor(...colors.accent);
+    doc.text("SONNY SAYI SOLUTIONS", 20, 25);
     
-    // Show loader
-    btnText.style.display = 'none';
-    btnLoader.style.display = 'inline-block';
-    formMessage.textContent = '';
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(...colors.muted);
+    doc.text("Nairobi, Kenya | info@sonnysayisolutions.co.ke", 20, 32);
 
-    // Simulate async submission (e.g., API call)
-    setTimeout(() => {
-      // Hide loader
-      btnLoader.style.display = 'none';
-      btnText.style.display = 'inline-block';
+    doc.setDrawColor(...colors.accent);
+    doc.setLineWidth(0.5);
+    doc.line(20, 37, 190, 37);
 
-      // Show success message
-      formMessage.textContent = "Approval executed successfully!";
-      formMessage.classList.remove('error');
-      formMessage.classList.add('success');
+    doc.setTextColor(...colors.slate);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(16);
+    doc.text("INVOICE APPROVAL", 20, 50);
+    doc.setFontSize(12);
+    doc.setTextColor(...colors.muted);
+    doc.text("KIMS BOOKSHOP // DIGITAL STOREFRONT", 20, 58);
 
-      // Optionally reset the form
-      approvalForm.reset();
-    }, 2000);
-  });
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.setTextColor(...colors.accent);
+    doc.text("FINANCIAL SUMMARY:", 20, 75);
+    
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(...colors.slate);
+    doc.text("Total Investment: KES 13,000", 20, 85);
+    doc.text("Initial Deposit: KES 6,000 (Due on signing)", 20, 93);
+    doc.text("Final Balance: KES 7,000 (Due 30 days post-launch)", 20, 101);
+
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(...colors.accent);
+    doc.text("PAYMENT INSTRUCTIONS:", 20, 115);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(...colors.slate);
+    doc.text("Account Name: Sonny Sayi", 20, 123);
+    doc.text("M-Pesa/Airtel Money: 0723 293 901 OR 0736 194 051", 20, 131);
+
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(...colors.accent);
+    doc.text("AUTHORIZATION:", 20, 145);
+    
+    doc.setFont("helvetica", "normal");
+    let y = 155;
+    const addField = (label, value) => {
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(...colors.muted);
+      doc.text(label, 20, y);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(...colors.slate);
+      doc.text(value, 70, y);
+      y += 10;
+    };
+
+    addField("Business:", businessName);
+    addField("Approved By:", approvedBy);
+    addField("Position:", position);
+    addField("Signature:", signature);
+    addField("Date:", approvalDate);
+
+    doc.setFontSize(9);
+    doc.setTextColor(...colors.muted);
+    doc.text("By signing above, KIMS Bookshop confirms agreement to the scope and payment schedule.", 20, y + 20);
+    doc.text("The initial deposit of KES 6,000 is required to commence production setup, email, and domain.", 20, y + 26);
+    
+    doc.setTextColor(...colors.taupe);
+    doc.text(`Generated on ${new Date().toLocaleString()}`, 20, 280);
+
+    const fileName = `Invoice_Approval_${businessName.replace(/\s+/g, '_')}.pdf`;
+    doc.save(fileName);
+
+    const whatsappNumber = "254736194051"; 
+    const whatsappMessage = `Hi Sonny Sayi Solutions,%0A%0AI have approved the invoice for the KIMS Bookshop Digital Storefront.%0A%0ABusiness: ${businessName}%0AApproved By: ${approvedBy} (${position})%0ADate: ${approvalDate}%0A%0AI have downloaded the official PDF approval and will attach it now. I will proceed to send the KES 6,000 deposit to 0723 293 901 or 0736 194 051 (Sonny Sayi) via M-Pesa or Airtel Money. Please advise on the next steps.`;
+    
+    const whatsappURL = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
+    window.open(whatsappURL, '_blank');
+
+    formMessage.textContent = "Approval executed. PDF downloaded & WhatsApp opened.";
+    formMessage.className = "form-message success";
+    document.getElementById('approvalForm').reset();
+    document.getElementById('businessName').value = "KIMS BOOKSHOP";
+
+  } catch (error) {
+    console.error("Error generating approval PDF: ", error);
+    formMessage.textContent = "Failed to generate approval document.";
+    formMessage.className = "form-message error";
+  } finally {
+    submitBtn.disabled = false;
+    btnText.textContent = "Execute Approval";
+    btnLoader.style.display = "none";
+  }
+});                                 
 </script>
 
 </body>
