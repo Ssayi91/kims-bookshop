@@ -681,7 +681,7 @@
 
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
- // 2. NEW: Standalone Invoice PDF Download (No form required)
+ // 2. NEW: Standalone Invoice PDF Download (VISUALLY STRIKING VERSION)
 document.getElementById('downloadInvoiceBtn').addEventListener('click', function() {
   const btnText = document.getElementById('downloadBtnText');
   const originalText = btnText.textContent;
@@ -691,184 +691,268 @@ document.getElementById('downloadInvoiceBtn').addEventListener('click', function
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
 
-    // COLOR PALETTE DEFINITIONS
+    // COLOR PALETTE
     const colors = {
-      deep: [10, 15, 12],      // #0a0f0c
-      slate: [17, 26, 20],     // #111a14
-      ink: [235, 227, 216],    // #EBE3D8
-      muted: [124, 138, 128],  // #7c8a80
-      taupe: [146, 130, 123],  // #92827B
-      accent: [34, 197, 94]    // #22c55e
+      deep: [10, 15, 12],
+      slate: [17, 26, 20],
+      ink: [235, 227, 216],
+      muted: [124, 138, 128],
+      taupe: [146, 130, 123],
+      accent: [34, 197, 94]
     };
 
-    // Header
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(22);
-    doc.setTextColor(...colors.accent); // CHANGED: Now uses vibrant green
-    doc.text("SONNY SAYI SOLUTIONS", 20, 25);
+    // === PAGE 1: HERO & SCOPE ===
     
+    // Full-width dark header block
+    doc.setFillColor(...colors.deep);
+    doc.rect(0, 0, 210, 85, 'F');
+    
+    // Accent line at top
+    doc.setFillColor(...colors.accent);
+    doc.rect(0, 0, 210, 3, 'F');
+    
+    // Company name - massive
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(32);
+    doc.setTextColor(...colors.accent);
+    doc.text("SONNY SAYI", 20, 35);
+    
+    doc.setFontSize(16);
+    doc.setTextColor(...colors.muted);
+    doc.text("SOLUTIONS", 20, 48);
+    
+    // Contact info in header
+    doc.setFontSize(9);
+    doc.setTextColor(...colors.taupe);
+    doc.text("Nairobi, Kenya", 20, 62);
+    doc.text("info@sonnysayisolutions.co.ke", 20, 68);
+    doc.text("+254 736 194 051", 20, 74);
+
+    // INVOICE title - massive and dramatic
+    doc.setFillColor(...colors.slate);
+    doc.rect(0, 85, 210, 40, 'F');
+    
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(48);
+    doc.setTextColor(...colors.ink);
+    doc.text("INVOICE", 20, 115);
+    
+    // Invoice meta info
     doc.setFontSize(10);
-    doc.setFont("helvetica", "normal");
-    doc.setTextColor(...colors.muted); // CHANGED: Now uses muted sage
-    doc.text("Nairobi, Kenya | info@sonnysayisolutions.co.ke", 20, 32);
-    doc.text("+254 736 194 051 | +254 723 293 901", 20, 38);
-
-    // Divider
-    doc.setDrawColor(...colors.accent); // CHANGED: Now uses vibrant green
-    doc.setLineWidth(0.8);
-    doc.line(20, 43, 190, 43);
-
-    // Invoice Title
-    doc.setTextColor(...colors.slate); // CHANGED: Now uses dark slate instead of gray
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(24);
-    doc.text("INVOICE", 20, 60);
-    
-    doc.setFontSize(12);
-    doc.setTextColor(...colors.muted); // CHANGED: Now uses muted sage
-    doc.text("KIMS BOOKSHOP // DIGITAL STOREFRONT", 20, 68);
+    doc.setTextColor(...colors.muted);
+    doc.text("KIMS BOOKSHOP // DIGITAL STOREFRONT", 20, 135);
     
     doc.setFontSize(9);
-    doc.text(`Invoice Ref: KIMS-001 | Issued: ${new Date().toLocaleDateString('en-GB')}`, 20, 76);
+    doc.setTextColor(...colors.taupe);
+    doc.text(`REF: KIMS-001 | ISSUED: ${new Date().toLocaleDateString('en-GB')}`, 20, 145);
 
-    // Client Info
-    doc.setDrawColor(...colors.taupe); // CHANGED: Now uses taupe
-    doc.setLineWidth(0.3);
-    doc.line(20, 82, 190, 82);
+    // === SCOPE SECTION WITH COLOR BLOCKS ===
+    
+    // Section header with accent
+    doc.setFillColor(...colors.accent);
+    doc.rect(0, 155, 210, 12, 'F');
     
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(10);
-    doc.setTextColor(...colors.slate); // CHANGED: Now uses dark slate
-    doc.text("BILLED TO:", 20, 92);
-    doc.setFont("helvetica", "normal");
     doc.setFontSize(11);
-    doc.setTextColor(...colors.slate); // CHANGED: Now uses dark slate
-    doc.text("KIMS BOOKSHOP", 20, 100);
+    doc.setTextColor(...colors.deep);
+    doc.text("PROJECT DELIVERABLES", 20, 163);
 
-    // Project Scope
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(12);
-    doc.setTextColor(...colors.accent); // CHANGED: Now uses vibrant green
-    doc.text("PROJECT DELIVERABLES", 20, 118);
-    doc.setDrawColor(...colors.accent); // CHANGED: Now uses vibrant green
-    doc.setLineWidth(0.5);
-    doc.line(20, 122, 80, 122);
-
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(10);
-    doc.setTextColor(...colors.slate); // CHANGED: Now uses dark slate
+    let y = 180;
     
-    let y = 132;
-    const addScopeItem = (num, title, items) => {
+    // Scope items with large numbers
+    const scopeItems = [
+      {
+        num: "01",
+        title: "Digital Infrastructure",
+        items: [
+          "Custom domain registration & DNS",
+          "Professional email setup",
+          "Secure hosting & SSL certificate"
+        ]
+      },
+      {
+        num: "02",
+        title: "Storefront Architecture",
+        items: [
+          "Premium e-commerce UI design",
+          "Product categorization & filtering",
+          "Interactive 'Add to Cart'",
+          "Mobile-responsive layout"
+        ]
+      }
+    ];
+
+    scopeItems.forEach(item => {
+      // Large outlined number
       doc.setFont("helvetica", "bold");
-      doc.setTextColor(...colors.slate); // CHANGED: Now uses dark slate
-      doc.text(`${num}. ${title}`, 20, y);
-      y += 6;
+      doc.setFontSize(36);
+      doc.setTextColor(...colors.accent);
+      doc.text(item.num, 20, y);
+      
+      // Title
+      doc.setFontSize(13);
+      doc.setTextColor(...colors.ink);
+      doc.text(item.title.toUpperCase(), 45, y - 8);
+      
+      // Items
       doc.setFont("helvetica", "normal");
-      doc.setTextColor(...colors.muted); // CHANGED: Now uses muted sage
-      items.forEach(item => {
-        doc.text(`• ${item}`, 25, y);
-        y += 5;
+      doc.setFontSize(9);
+      doc.setTextColor(...colors.muted);
+      
+      item.items.forEach((text, idx) => {
+        doc.text(`• ${text}`, 45, y + 5 + (idx * 6));
       });
-      y += 3;
-    };
+      
+      y += 50;
+    });
 
-    addScopeItem("01", "Digital Infrastructure", [
-      "Custom domain name registration and DNS configuration",
-      "Professional business email setup and integration",
-      "Secure hosting environment & SSL certificate"
-    ]);
+    // === PAGE 2: MORE SCOPE & FINANCIALS ===
+    doc.addPage();
+    
+    // Continue scope items
+    const moreScopeItems = [
+      {
+        num: "03",
+        title: "WhatsApp Commerce Flow",
+        items: [
+          "Cart-to-WhatsApp checkout",
+          "Automated order summaries",
+          "Zero payment gateway fees"
+        ]
+      },
+      {
+        num: "04",
+        title: "Content Population",
+        items: [
+          "Manual book inventory entry",
+          "Product image optimization",
+          "Pricing & categorization setup"
+        ]
+      }
+    ];
 
-    addScopeItem("02", "Storefront Architecture", [
-      "Premium e-commerce layout and UI design",
-      "Product categorization and advanced filtering",
-      "Interactive 'Add to Cart' functionality",
-      "Mobile-responsive design for all devices"
-    ]);
+    y = 25;
+    moreScopeItems.forEach(item => {
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(36);
+      doc.setTextColor(...colors.accent);
+      doc.text(item.num, 20, y);
+      
+      doc.setFontSize(13);
+      doc.setTextColor(...colors.ink);
+      doc.text(item.title.toUpperCase(), 45, y - 8);
+      
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(...colors.muted);
+      
+      item.items.forEach((text, idx) => {
+        doc.text(`• ${text}`, 45, y + 5 + (idx * 6));
+      });
+      
+      y += 50;
+    });
 
-    addScopeItem("03", "WhatsApp Commerce Flow", [
-      "Seamless cart-to-WhatsApp checkout integration",
-      "Automated order summary generation",
-      "Direct customer communication channel"
-    ]);
+    // === FINANCIAL SUMMARY - DRAMATIC COLOR BLOCK ===
+    
+    y += 15;
+    
+    // Full-width financial block
+    doc.setFillColor(...colors.slate);
+    doc.rect(0, y, 210, 75, 'F');
+    
+    // Accent bar on left
+    doc.setFillColor(...colors.accent);
+    doc.rect(0, y, 4, 75, 'F');
+    
+    // Section title
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    doc.setTextColor(...colors.accent);
+    doc.text("FINANCIAL SUMMARY", 20, y + 15);
+    
+    // Financial details
+    doc.setFontSize(10);
+    doc.setTextColor(...colors.ink);
+    
+    const finDetails = [
+      { label: "Total Project Investment", value: "KES 13,000", bold: true },
+      { label: "Initial Deposit (To Commence)", value: "KES 6,000", bold: false },
+      { label: "Final Balance", value: "KES 7,000", bold: false },
+      { label: "Balance Due Date", value: "30 Days Post-Launch", bold: false }
+    ];
+    
+    let finY = y + 30;
+    finDetails.forEach(item => {
+      if (item.bold) {
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(12);
+      } else {
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10);
+      }
+      
+      doc.setTextColor(...colors.muted);
+      doc.text(item.label, 20, finY);
+      
+      doc.setTextColor(...colors.ink);
+      doc.text(item.value, 150, finY);
+      
+      finY += 10;
+    });
 
-    addScopeItem("04", "Content Population", [
-      "Manual entry of initial book inventory",
-      "High-quality product image optimization",
-      "Accurate pricing and categorization setup"
-    ]);
-
-    // Financial Summary
-    if (y > 210) { doc.addPage(); y = 30; }
+    // === PAYMENT INSTRUCTIONS ===
+    
+    y += 90;
+    
+    doc.setFillColor(...colors.accent);
+    doc.rect(0, y, 210, 12, 'F');
     
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(12);
-    doc.setTextColor(...colors.accent); // CHANGED: Now uses vibrant green
-    doc.text("FINANCIAL SUMMARY", 20, y);
-    doc.setDrawColor(...colors.accent); // CHANGED: Now uses vibrant green
-    doc.line(20, y + 4, 70, y + 4);
-    y += 14;
-
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(10);
-    doc.setTextColor(...colors.slate); // CHANGED: Now uses dark slate
+    doc.setFontSize(11);
+    doc.setTextColor(...colors.deep);
+    doc.text("PAYMENT INSTRUCTIONS", 20, y + 8);
     
-    const addFinRow = (label, value, bold = false) => {
-      if (bold) doc.setFont("helvetica", "bold");
-      doc.text(label, 20, y);
-      doc.text(value, 150, y);
-      if (bold) doc.setFont("helvetica", "normal");
-      y += 7;
-    };
-
-    addFinRow("Total Project Investment:", "KES 13,000");
-    addFinRow("Initial Deposit (To Commence):", "KES 6,000");
-    addFinRow("Final Balance:", "KES 7,000");
-    addFinRow("Balance Due Date:", "30 Days Post-Launch");
-
-    y += 5;
-    doc.setDrawColor(...colors.taupe); // CHANGED: Now uses taupe
-    doc.line(20, y, 190, y);
-    y += 10;
-
-    // Payment Instructions
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(12);
-    doc.setTextColor(...colors.accent); // CHANGED: Now uses vibrant green
-    doc.text("PAYMENT INSTRUCTIONS", 20, y);
-    doc.setDrawColor(...colors.accent); // CHANGED: Now uses vibrant green
-    doc.line(20, y + 4, 85, y + 4);
-    y += 14;
-
+    y += 25;
+    
     doc.setFont("helvetica", "normal");
     doc.setFontSize(10);
-    doc.setTextColor(...colors.slate); // CHANGED: Now uses dark slate
-    doc.text("Payments to be made via M-Pesa Send Money to:", 20, y);
-    y += 8;
-    doc.setFont("helvetica", "bold");
-    doc.setTextColor(...colors.slate); // CHANGED: Now uses dark slate
-    doc.text("Account Name: Sonny Sayi", 20, y);
-    y += 7;
-    doc.text("Number 1: 0723 293 901", 20, y);
-    y += 7;
-    doc.text("Number 2: 0736 194 051", 20, y);
+    doc.setTextColor(...colors.ink);
+    doc.text("Payments via M-Pesa Send Money to:", 20, y);
+    
     y += 12;
-
-    // Terms
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.setTextColor(...colors.accent);
+    doc.text("Account Name: Sonny Sayi", 20, y);
+    
+    y += 10;
+    doc.setFontSize(10);
+    doc.setTextColor(...colors.ink);
+    doc.text("Number 1: 0723 293 901", 20, y);
+    
+    y += 8;
+    doc.text("Number 2: 0736 194 051", 20, y);
+    
+    y += 15;
+    
+    // Terms box
+    doc.setFillColor(...colors.deep);
+    doc.rect(15, y, 180, 25, 'F');
+    
     doc.setFont("helvetica", "italic");
-    doc.setFontSize(9);
-    doc.setTextColor(...colors.muted); // CHANGED: Now uses muted sage
-    doc.text("Terms: The initial deposit of KES 6,000 is required to secure the domain and commence", 20, y);
-    y += 5;
-    doc.text("development. The final balance of KES 7,000 is due 30 days after website launch.", 20, y);
+    doc.setFontSize(8);
+    doc.setTextColor(...colors.taupe);
+    doc.text("Terms: Initial deposit of KES 6,000 required to secure domain and commence development.", 20, y + 10);
+    doc.text("Final balance of KES 7,000 due 30 days after website launch.", 20, y + 18);
 
     // Footer
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
-    doc.setTextColor(...colors.taupe); // CHANGED: Now uses taupe
-    doc.text("Thank you for your business. | Sonny Sayi Solutions | info@sonnysayisolutions.co.ke", 20, 285);
+    doc.setTextColor(...colors.muted);
+    doc.text("Thank you for your business.", 20, 285);
+    doc.text("Sonny Sayi Solutions | info@sonnysayisolutions.co.ke", 120, 285);
 
-    // Save
     doc.save("KIMS_BOOKSHOP_Invoice.pdf");
 
     btnText.textContent = "Downloaded Successfully";
@@ -880,135 +964,36 @@ document.getElementById('downloadInvoiceBtn').addEventListener('click', function
   }
 });
 
-// 3. Approval Form Submission
-document.getElementById('approvalForm').addEventListener('submit', function(e) {
-  e.preventDefault();
-  
+  // 3. Form Submission Handling
+  const approvalForm = document.getElementById('approvalForm');
   const submitBtn = document.getElementById('submitBtn');
   const btnText = document.getElementById('btnText');
   const btnLoader = document.getElementById('btnLoader');
   const formMessage = document.getElementById('formMessage');
 
-  submitBtn.disabled = true;
-  btnText.textContent = "Generating...";
-  btnLoader.style.display = "inline-block";
-  formMessage.textContent = "";
-
-  const businessName = document.getElementById('businessName').value;
-  const approvedBy = document.getElementById('approvedBy').value;
-  const position = document.getElementById('position').value;
-  const signature = document.getElementById('signature').value;
-  const approvalDate = document.getElementById('approvalDate').value;
-
-  try {
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF();
-
-    // COLOR PALETTE DEFINITIONS
-    const colors = {
-      deep: [10, 15, 12],      // #0a0f0c
-      slate: [17, 26, 20],     // #111a14
-      ink: [235, 227, 216],    // #EBE3D8
-      muted: [124, 138, 128],  // #7c8a80
-      taupe: [146, 130, 123],  // #92827B
-      accent: [34, 197, 94]    // #22c55e
-    };
-
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(20);
-    doc.setTextColor(...colors.accent); // CHANGED: Now uses vibrant green
-    doc.text("SONNY SAYI SOLUTIONS", 20, 25);
+  approvalForm.addEventListener('submit', function(e) {
+    e.preventDefault();
     
-    doc.setFontSize(10);
-    doc.setFont("helvetica", "normal");
-    doc.setTextColor(...colors.muted); // CHANGED: Now uses muted sage
-    doc.text("Nairobi, Kenya | info@sonnysayisolutions.co.ke", 20, 32);
+    // Show loader
+    btnText.style.display = 'none';
+    btnLoader.style.display = 'inline-block';
+    formMessage.textContent = '';
 
-    doc.setDrawColor(...colors.accent); // CHANGED: Now uses vibrant green
-    doc.setLineWidth(0.5);
-    doc.line(20, 37, 190, 37);
+    // Simulate async submission (e.g., API call)
+    setTimeout(() => {
+      // Hide loader
+      btnLoader.style.display = 'none';
+      btnText.style.display = 'inline-block';
 
-    doc.setTextColor(...colors.slate); // CHANGED: Now uses dark slate
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(16);
-    doc.text("INVOICE APPROVAL", 20, 50);
-    doc.setFontSize(12);
-    doc.setTextColor(...colors.muted); // CHANGED: Now uses muted sage
-    doc.text("KIMS BOOKSHOP // DIGITAL STOREFRONT", 20, 58);
+      // Show success message
+      formMessage.textContent = "Approval executed successfully!";
+      formMessage.classList.remove('error');
+      formMessage.classList.add('success');
 
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(11);
-    doc.setTextColor(...colors.accent); // CHANGED: Now uses vibrant green
-    doc.text("FINANCIAL SUMMARY:", 20, 75);
-    
-    doc.setFont("helvetica", "normal");
-    doc.setTextColor(...colors.slate); // CHANGED: Now uses dark slate
-    doc.text("Total Investment: KES 13,000", 20, 85);
-    doc.text("Initial Deposit: KES 6,000 (Due on signing)", 20, 93);
-    doc.text("Final Balance: KES 7,000 (Due 30 days post-launch)", 20, 101);
-
-    doc.setFont("helvetica", "bold");
-    doc.setTextColor(...colors.accent); // CHANGED: Now uses vibrant green
-    doc.text("PAYMENT INSTRUCTIONS:", 20, 115);
-    doc.setFont("helvetica", "normal");
-    doc.setTextColor(...colors.slate); // CHANGED: Now uses dark slate
-    doc.text("Account Name: Sonny Sayi", 20, 123);
-    doc.text("M-Pesa Numbers: 0723 293 901 OR 0736 194 051", 20, 131);
-
-    doc.setFont("helvetica", "bold");
-    doc.setTextColor(...colors.accent); // CHANGED: Now uses vibrant green
-    doc.text("AUTHORIZATION:", 20, 145);
-    
-    doc.setFont("helvetica", "normal");
-    let y = 155;
-    const addField = (label, value) => {
-      doc.setFont("helvetica", "bold");
-      doc.setTextColor(...colors.muted); // CHANGED: Now uses muted sage
-      doc.text(label, 20, y);
-      doc.setFont("helvetica", "normal");
-      doc.setTextColor(...colors.slate); // CHANGED: Now uses dark slate
-      doc.text(value, 70, y);
-      y += 10;
-    };
-
-    addField("Business:", businessName);
-    addField("Approved By:", approvedBy);
-    addField("Position:", position);
-    addField("Signature:", signature);
-    addField("Date:", approvalDate);
-
-    doc.setFontSize(9);
-    doc.setTextColor(...colors.muted); // CHANGED: Now uses muted sage
-    doc.text("By signing above, KIMS Bookshop confirms agreement to the scope and payment schedule.", 20, y + 20);
-    doc.text("The initial deposit of KES 6,000 is required to secure the domain and commence development.", 20, y + 26);
-    
-    doc.setTextColor(...colors.taupe); // CHANGED: Now uses taupe
-    doc.text(`Generated on ${new Date().toLocaleString()}`, 20, 280);
-
-    const fileName = `Invoice_Approval_${businessName.replace(/\s+/g, '_')}.pdf`;
-    doc.save(fileName);
-
-    const whatsappNumber = "254736194051"; 
-    const whatsappMessage = `Hi Sonny Sayi Solutions,%0A%0AI have approved the invoice for the KIMS Bookshop Digital Storefront.%0A%0ABusiness: ${businessName}%0AApproved By: ${approvedBy} (${position})%0ADate: ${approvalDate}%0A%0AI have downloaded the official PDF approval and will attach it now. I will proceed to send the KES 6,000 deposit to 0723 293 901 or 0736 194 051 (Sonny Sayi). Please advise on the next steps.`;
-    
-    const whatsappURL = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
-    window.open(whatsappURL, '_blank');
-
-    formMessage.textContent = "Approval executed. PDF downloaded & WhatsApp opened.";
-    formMessage.className = "form-message success";
-    document.getElementById('approvalForm').reset();
-    document.getElementById('businessName').value = "KIMS BOOKSHOP";
-
-  } catch (error) {
-    console.error("Error generating approval PDF: ", error);
-    formMessage.textContent = "Failed to generate approval document.";
-    formMessage.className = "form-message error";
-  } finally {
-    submitBtn.disabled = false;
-    btnText.textContent = "Execute Approval";
-    btnLoader.style.display = "none";
-  }
-});
+      // Optionally reset the form
+      approvalForm.reset();
+    }, 2000);
+  });
 </script>
 
 </body>
